@@ -1,0 +1,54 @@
+---
+title: "Przegląd frontendu #3: Firefox 161 i bundle wysyłany jako różnica"
+description: "Firefox 161 obsługuje Compression Dictionary Transport, więc nowa wersja paczki może podróżować jako różnica względem tej, którą użytkownik już ma. CSS random() ma już trzy silniki."
+image: /assets/images/posts/przeglad-frontendu-2026-11-29/hero.jpg
+imageAlt: "Programista podaje cienki pas łaty do maszyny w kształcie okna przeglądarki, która dokłada go do wysokiego stosu paczek kodu; obok kości do gry i automat losujący symbole"
+createdAt: 2026-11-29
+category: TECH
+tags: ['Frontend', 'Przeglądarki', 'Firefox', 'CSS', 'Programowanie']
+stickyNote: "Różnica zamiast całej paczki"
+---
+
+<Callout title="TL;DR" variant="blue">
+Firefox 161 z 24 listopada obsługuje Compression Dictionary Transport: przeglądarka zapamiętuje poprzednią wersję pliku i deklaruje ją nagłówkiem, a serwer odsyła tylko różnicę skompresowaną względem niej. Do korzystania potrzebny jest jednak origin, który generuje słowniki, i CDN, który je przepuszcza; Safari nadal nie wspiera mechanizmu. Ta sama wersja domyka drugi temat: CSS `random()` działa już w trzech silnikach i MDN uznaje funkcję za Baseline.
+</Callout>
+
+Przegląd obejmuje **23–29 listopada 2026**. Poza Firefoksem 161 tydzień przyniósł głównie wydania porządkowe, więc oba tematy pochodzą z jednego wydania przeglądarki, a resztę zostawiam w krótkiej notce.
+
+## Compression Dictionary Transport: nowa paczka jako różnica
+
+24 listopada [Mozilla opublikowała informacje o Firefoksie 161 dla deweloperów](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/161). Najciekawszy punkt z tego wydania nie dotyczy jednak CSS, tylko transportu: Firefox dołączył do obsługi [Compression Dictionary Transport](https://www.rfc-editor.org/rfc/rfc9842.html) ze specyfikacji RFC 9842, opublikowanej jako dokument IETF o statusie Standards Track we wrześniu 2025. Autorzy dokumentu pochodzą z Google i Shopify.
+
+Mechanizm jest prosty, dopóki nie trzeba go wdrożyć. Serwer oznacza odpowiedź nagłówkiem `Use-As-Dictionary`, a przeglądarka zapisuje ją jako słownik dla adresów pasujących do podanego wzorca. Przy kolejnym żądaniu pasującego pliku przeglądarka wysyła `Available-Dictionary` z hashem SHA-256 tego, co już trzyma, i dopisuje `dcb`, `dcz` do `Accept-Encoding`. Serwer może wtedy odpowiedzieć treścią skompresowaną względem słownika, oznaczoną `Content-Encoding: dcb` (Brotli) albo `dcz` (Zstandard), a przeglądarka odtwarza pełny plik z zapisanej kopii i różnicy.
+
+Dla paczek JavaScript i CSS zmieniających się między deployami to inna skala oszczędności niż zwykły Brotli: powracający użytkownik nie pobiera ponownie całego chunka, tylko jego zmianę. Pierwsze wejście na stronę nic nie zyskuje, bo nie ma jeszcze słownika.
+
+**Gdzie jest haczyk.** Sam nagłówek po stronie przeglądarki nie wystarczy. Potrzebny jest origin, który generuje słowniki i kompresuje względem nich nowe wersje plików, oraz warstwa pośrednia, która nie zepsuje nagłówków ani cache. [Dokumentacja Cloudflare](https://developers.cloudflare.com/speed/optimization/content/shared-dictionaries/) opisuje tryb passthrough, dostępny w wersji beta na wszystkich planach: Cloudflare przekazuje `Use-As-Dictionary` i `Available-Dictionary` bez zmian, rozpoznaje `dcb` i `dcz` jako poprawny `Content-Encoding` i rozdziela warianty w cache. Słowniki powstają po stronie serwera, nie w Cloudflare.
+
+Zgodnie z RFC mechanizm działa wyłącznie po HTTPS, a odpowiedź musi mieć `Vary` obejmujące `Accept-Encoding, Available-Dictionary`. Przeglądarka, która nie zna formatu, dostaje normalną, pełną odpowiedź — więc wdrożenie nie wymaga dwóch wersji strony, tylko poprawnego fallbacku.
+
+Czego jeszcze brakuje: **Safari**. [Status funkcji](https://webstatus.dev/features/compression-dictionary-transport) pokazuje Chrome i Edge od wersji 130 (październik 2024) oraz Firefoksa 161, bez WebKita, więc całość pozostaje funkcją o ograniczonej dostępności, nie Baseline. Dokumentacja Cloudflare z aktualizacji z 14 sierpnia 2026 wymienia tylko silniki Chromium, co jest stanem sprzed wydania Firefoksa — czy ruch z Firefoksa przechodzi przez ich passthrough poprawnie, nie sprawdzałem.
+
+Jeśli utrzymujesz dużą aplikację na własnym originie, to dobry moment na pytanie do dostawcy hostingu, czy wspiera `dcb`. Dla strony na statycznym hostingu bez kontroli nad serwerem temat można na razie odłożyć.
+
+## CSS random() ma trzy silniki
+
+Druga zmiana z tego samego wydania jest mniejsza, ale kończy długi okres wyjątku: Firefox 161 obsługuje [funkcję CSS `random()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/random). Safari miało ją od 26.2 w grudniu 2025, Chrome dodał w 156 w październiku, teraz domknął się trzeci silnik. MDN oznacza funkcję jako Baseline, nowo dostępną od listopada 2026.
+
+Składnia to `random(min, max)` albo `random(min, max, krok)`, na przykład `random(0deg, 360deg, 45deg)`. Opcjonalny pierwszy parametr decyduje, czy losowana wartość jest wspólna dla elementów i właściwości, czy osobna dla każdej z nich. To nie jest kosmetyka: Safari w 26.5 [zmieniło semantykę nazwanych kluczy](https://webkit.org/blog/17938/webkit-features-for-safari-26-5/) po dyskusji w grupie roboczej CSS, więc kod pisany pod wcześniejsze zachowanie może dawać inne wyniki niż zakładane.
+
+W praktyce funkcja zastępuje JavaScript tam, gdzie potrzebna jest drobna wariacja wyglądu: lekko różne obroty avatarów, nierówne odstępy w siatce kafelków, przypadkowe przesunięcie tła. Wartość jest losowana raz i trzymana w cache dla danego klucza w obrębie dokumentu, więc kolejne wczytanie strony da inny wynik. Nie nadaje się do niczego, co musi być powtarzalne: renderowania po stronie serwera zgodnego z klientem, testów porównujących zrzuty ekranu ani miejsc, w których losowość ma znaczenie dla danych.
+
+Starsze przeglądarki po prostu zignorują deklarację, jeśli wartość nie da się sparsować. Bezpieczniejsze jest jawne sprawdzenie:
+
+```css
+@supports (order: random(1, 2)) {
+  .tile { rotate: random(element-scoped, -2deg, 2deg); }
+}
+```
+
+## W skrócie
+
+- **CSS Typed OM** również domyka Baseline w tym wydaniu: Firefox 161 dodał `computedStyleMap()` i `attributeStyleMap`. Dla większości projektów to ciekawostka, ale znika kolejna różnica w tabelach zgodności.
+- **Chrome** zaczął 27 listopada implementować `random-item()` za flagą eksperymentalną. To kierunek, nie funkcja do użycia w produkcji.
+- **Vite 8.4.0** z 26 listopada to wydanie porządkowe: nazwy pluginów w błędach hooków, ponawianie nieudanych preloadów CSS, pomijanie pustych plików CSS. Bez pilnej migracji.
