@@ -1,0 +1,28 @@
+---
+title: "Przegląd świata AI #4: testy agentów i model w pętli"
+description: "Hurdle pomaga porównywać pracę agentów z API, a GLM-5.4 powtarza warstwy modelu, by zwiększyć głębokość obliczeń."
+image: /assets/images/posts/przeglad-swiata-ai-2026-11-29/hero.jpg
+imageAlt: "Programista obserwuje robota na torze przeszkód z symbolami kodu i maszynę z obracającymi się kołami"
+createdAt: 2026-11-29
+category: AI
+tags: ['AI', 'Agenci AI', 'Programowanie']
+stickyNote: "Testuj agenta na własnych zadaniach"
+---
+
+<Callout title="TL;DR" variant="blue">
+Together AI udostępniło Hurdle, narzędzie do powtarzalnego sprawdzania, jak agenci korzystają z API, dokumentacji i narzędzi. Z.ai pokazało GLM-5.4, model wielokrotnie wykonujący wspólny blok warstw. Pierwszy projekt pomaga porównać konfiguracje agentów na własnych zadaniach; w drugim ciekawy jest kompromis między głębokością obliczeń a czasem odpowiedzi. Wyniki dostawcy wymagają sprawdzenia we własnym zastosowaniu.
+</Callout>
+
+Przegląd obejmuje wydarzenia z **23–29 listopada 2026**. W tym tygodniu przyglądam się sposobowi testowania agentów i architekturze modelu, który może poświęcić więcej obliczeń na odpowiedź.
+
+## Hurdle sprawdza, czy agent umie użyć twojego API
+
+25 listopada Together AI [udostępniło Hurdle](https://www.together.ai/blog/introducing-hurdle-run-agent-evals-on-your-api-skills-and-docs), bibliotekę do uruchamiania Claude Code i Codexa na przygotowanych zadaniach. Można porównać na przykład tę samą prośbę z serwerem MCP i bez niego, powtórzyć próby, a następnie obejrzeć wyniki i przebieg sesji. Kryteria mogą sprawdzać powstałe pliki lub wywołania API; ocenę może też wystawić model według podanej rubryki.
+
+Praktyczny początek to kilka zadań, które użytkownik naprawdę wykonuje z twoim SDK, oraz sprawdzalne warunki sukcesu. Wiele powtórzeń pokaże zmienność, ale nie zastąpi dobrego zestawu zadań ani kontroli jakości kryteriów. [Repozytorium Hurdle](https://github.com/togethercomputer/hurdle) zaznacza, że tryb lokalny nie jest piaskownicą bezpieczeństwa i korzystanie z agentów może być płatne. Izolowany tryb Together również może generować koszty.
+
+## GLM-5.4: więcej przejść przez te same warstwy
+
+23 listopada Z.ai [przedstawiło GLM-5.4](https://z.ai/blog/glm-5.4?lang=en). W architekturze Loop Transformer współdzielony blok warstw jest wykonywany wielokrotnie, co zwiększa głębokość obliczeń bez dokładania parametrów dla każdego przejścia. Firma pokazuje zastosowania od kodu po grafikę i CAD, ale są to jej demonstracje, a nie niezależny pomiar skuteczności w projekcie.
+
+Sam dostawca wskazuje, że model potrafi zbyt długo rozumować. To przypomnienie, by przy porównaniu mierzyć czas i koszt całego zadania obok jakości odpowiedzi. GLM-5.4 jest dostępny w Coding Plan i ZCode; w komunikacie API oraz otwarte wagi zapowiedziano na później. Nie traktowałbym więc tej premiery jako gotowej opcji do lokalnego uruchomienia.
