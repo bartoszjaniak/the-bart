@@ -1,0 +1,28 @@
+---
+title: "Przegląd świata AI #5: prostszy agent i większy model na małej karcie"
+description: "Badacze sprawdzili agenta z jednym interfejsem powłoki, a SGLang opisuje przenoszenie ekspertów modeli MoE między GPU, RAM i dyskiem."
+image: /assets/images/posts/przeglad-swiata-ai-2026-12-06/hero.jpg
+imageAlt: "Programistka kieruje robotem z terminalem przez labirynt narzędzi, a obok szafa szuflad łączy pamięć z kartą graficzną"
+createdAt: 2026-12-06
+category: AI
+tags: ['AI', 'Agenci AI', 'Programowanie']
+stickyNote: "Mierz cały system, nie tylko model"
+---
+
+<Callout title="TL;DR" variant="blue">
+Freehand daje modelowi powłokę i możliwość zarządzania własnym kontekstem. W badaniu autorów mocne modele osiągały z nim lepsze wyniki niż z porównywanymi środowiskami agentów, ale słabsze korzystały na gotowych instrukcjach. SGLang opisuje z kolei przenoszenie części modelu między GPU a RAM lub dyskiem. Oba pomysły warto oceniać na własnym sprzęcie i zadaniach.
+</Callout>
+
+Przegląd obejmuje wydarzenia z **30 listopada–6 grudnia 2026**. Tym razem chodzi o dwa ograniczone zasoby: kontekst agenta i pamięć karty graficznej.
+
+## Freehand: agent z powłoką i własną pamięcią
+
+1 grudnia autorzy z udziałem Microsoft Research [opublikowali badanie Freehand](https://arxiv.org/abs/2612.02442). Zamiast rozbudowanego zestawu narzędzi i narzuconego przebiegu pracy agent dostaje interfejs powłoki, krótki opis środowiska oraz historię rozmowy jako plik, który może sam porządkować. Widzi też zużycie czasu i koszt. Model może pisać własne skrypty i wybierać czas oczekiwania na polecenie.
+
+Autorzy porównali rozwiązanie na pięciu rodzajach zadań. W 11 konfiguracjach z najmocniejszymi modelami Freehand uzyskał średnio wynik wyższy o 5,1 punktu procentowego i koszt niższy o 49% od środowisk twórców modeli. To wyniki badaczy dla konkretnych testów, nie gwarancja dla każdego projektu; przy słabszych modelach gotowe środowiska wypadały lepiej. Mniej instrukcji nie oznacza rezygnacji z granic: eksperymenty prowadzono w izolowanych środowiskach, z ograniczonym dostępem i budżetem. W praktyce warto porównać konfiguracje na własnych zadaniach, mierząc jakość, koszt i bezpieczeństwo.
+
+## SGLang: eksperci modelu poza pamięcią GPU
+
+2 grudnia zespół SGLang [opisał Paged Experts](https://www.lmsys.org/blog/2026-12-02-paged-experts): sposób uruchamiania modeli typu MoE, które przy generowaniu wybierają tylko część wyspecjalizowanych fragmentów zwanych ekspertami. Często używani eksperci pozostają w pamięci karty, a pozostali są pobierani z RAM albo z dysku NVMe. Dzięki temu model może przekraczać pojemność VRAM, ale nadal potrzebuje miejsca i przepustowości poza kartą.
+
+Autorzy podają wyniki na konkretnych konfiguracjach, między innymi na karcie RTX 5070 Ti z 16 GB VRAM i komputerze z 64 GB RAM. Pomiarów szybkości nie należy więc przenosić na dowolny laptop. Opisane rozwiązanie działa na jednej karcie; wariant dyskowy wymaga procesora x86-64 i odpowiedniego formatu wag. Dla zespołu rozważającego lokalny model najważniejszy jest pomiar opóźnienia i przepustowości na własnych danych, a nie sama możliwość załadowania modelu.
