@@ -1,0 +1,30 @@
+---
+title: "Przegląd frontendu #4: Next.js zachowuje cache między wdrożeniami"
+description: "Next.js 16.5 przyspiesza kompilację i pozwala ponownie użyć zdalnego cache po wdrożeniu. Twórcy zapowiadają też grudniowe poprawki bezpieczeństwa."
+image: /assets/images/posts/przeglad-frontendu-2026-12-06/hero.jpg
+imageAlt: "Programistka ogrzewa słoiki przy taśmach z paczkami, a znak obok pokazuje drogę od serwerów do komputera"
+createdAt: 2026-12-06
+category: TECH
+tags: ['Frontend', 'Next.js', 'Programowanie']
+stickyNote: "Ciepły cache po wdrożeniu"
+---
+
+<Callout title="TL;DR" variant="blue">
+Next.js 16.5 pozwala funkcjom ze zdalnym cache korzystać z wcześniejszych wyników po wdrożeniu, jeśli ich kod i zależności się nie zmieniły. Turbopack dostał też szybszą kompilację, choć wyniki twórców trzeba sprawdzić we własnym projekcie. Zespół zapowiada poprawki bezpieczeństwa na 15 grudnia; lista podatnych wersji pojawi się wraz z nimi.
+</Callout>
+
+Przegląd obejmuje **30 listopada–6 grudnia 2026**. W tym tygodniu jedno wydanie zasługuje na osobną uwagę: Next.js zmienia to, co dzieje się z cache po kolejnym deployu.
+
+## Next.js 16.5: cache przeżywa wdrożenie
+
+Po poprawieniu tekstu na jednej stronie aplikacja nie powinna od nowa pobierać katalogu produktów tylko dlatego, że powstał nowy build. [Next.js 16.5, wydany 2 grudnia](https://nextjs.org/blog/next-16-5), pozwala funkcjom oznaczonym `use cache: remote` odczytać wyniki z poprzedniego wdrożenia. Turbopack wylicza klucz na podstawie kodu funkcji, jej zależności i odczytywanych wartości środowiska. Zmiana któregokolwiek z nich przerywa współdzielenie, a wpisy nadal wygasają i podlegają rewalidacji.
+
+To nie dotyczy automatycznie każdego cache. Potrzebny jest zdalny cache, a gdy kompilator nie potrafi ustalić wszystkich zależności, wraca do klucza przypisanego do wdrożenia. Tak dzieje się na przykład przy dynamicznym odczycie `process.env[name]`. Przed zmianą warto sprawdzić, czy funkcja korzysta ze wspieranego magazynu i jak aplikacja unieważnia dane.
+
+Nowa wersja przyspiesza też kompilację Turbopacka i dodaje raport paczek podczas `next build --analyze`. W teście twórców na dashboardzie Vercel zimna kompilacja spadła ze 183 do 44 sekund, a pełny zimny build z 325 do 159 sekund. To pomiar konkretnej aplikacji i maszyny, nie obietnica czterokrotnego przyspieszenia każdego projektu.
+
+## Zaplanuj aktualizację bezpieczeństwa
+
+1 grudnia zespół [zapowiedział wydanie poprawek na 15 grudnia](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026): osiem luk o wysokiej, jedną o średniej i jedną o niskiej wadze w Next.js. Szczegóły wpływu i podatnych wersji mają pojawić się wraz z poprawkami, planowanymi dla linii 16.5.x. Sama aktualizacja do 16.5.0 nie jest jeszcze zapowiedzianą poprawką.
+
+Jeśli utrzymujesz Next.js, sprawdź migrację do 16.5 na środowisku testowym i po publikacji poradników porównaj je z używaną wersją oraz sposobem wdrożenia. Dopiero wtedy będzie wiadomo, które poprawki dotyczą Twojej aplikacji.
