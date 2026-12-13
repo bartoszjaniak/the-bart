@@ -1,0 +1,28 @@
+---
+title: "Przegląd świata AI #6: Gemini w agentach i multimedia zapisane kodem"
+description: "Google testuje dostęp do Gemini w zewnętrznych agentach programistycznych, a Qwen przedstawia sposób opisu obrazu, animacji i dźwięku w kodzie SVG."
+image: /assets/images/posts/przeglad-swiata-ai-2026-12-13/hero.jpg
+imageAlt: "Programista podłącza przewody od kilku urządzeń do świecącej gwiazdy, a obok wisi kalendarz"
+createdAt: 2026-12-13
+category: AI
+tags: ['AI', 'Agenci AI', 'Programowanie']
+stickyNote: "Sprawdź zakres dostępu"
+---
+
+<Callout title="TL;DR" variant="blue">
+Google uruchomiło czasowy pilotaż, który pozwala części subskrybentów AI Ultra korzystać z modeli Gemini w wybranych zewnętrznych agentach programistycznych. Osobny limit ma jednak ograniczenia dotyczące konta i zastosowania. Zespół Qwen pokazał z kolei eksperyment z multimediami opisanymi kodem SVG: gotowy plik można analizować i edytować, ale opublikowany materiał nie jest jeszcze gotowym narzędziem do generowania.
+</Callout>
+
+Przegląd obejmuje wydarzenia z **7–13 grudnia 2026**. W tym tygodniu przyglądamy się dostępowi do modeli w narzędziach programistycznych oraz pomysłowi na media, które można czytać jak kod.
+
+## Gemini w zewnętrznych agentach, ale z warunkami
+
+Masz ulubionego agenta w terminalu i abonament na model w innym produkcie? Od 9 grudnia Google [testuje połączenie osobistego planu AI Ultra z wybranymi agentami](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/), w tym Amp, OpenCode i Pi. Pilotaż trwa do 9 stycznia 2027. Google deklaruje oddzielny miesięczny limit dla tych aplikacji, bez wpływu na limity w Gemini, AI Studio i Antigravity. Partnerzy mogą naliczać własne opłaty za dodatkowe funkcje.
+
+Połączenie dotyczy osobistych kont uprawnionych subskrybentów Ultra; plany Pro i Plus oraz konta Workspace nie uczestniczą w pilotażu. Google zastrzega też, że do pracy lub kodu komercyjnego należy używać płatnego klucza Gemini API. Integracja przyznaje aplikacji uprawnienie do wysyłania zapytań do modelu, a nie dostęp do Gmaila czy Dysku Google. Przed podłączeniem warto więc sprawdzić zarówno warunki użycia, jak i osobne uprawnienia samego agenta do lokalnych plików.
+
+## Qwen-SVG: animacja i dźwięk jako kod
+
+9 grudnia autorzy z zespołu Qwen [zgłosili pracę o Qwen-SVG](https://arxiv.org/abs/2612.15631), podejściu do generowania obrazu, tekstu, animacji i dźwięku jako kodu. W [pokazanych przykładach](https://github.com/QwenLM/Qwen-SVG) kształty są ścieżkami SVG, ruch opisują animacje, a dźwięk zapisano jako współczynniki odtwarzane przez dekoder JavaScript. Gotowy opis sceny można otworzyć i zmieniać jej elementy bez ponownego generowania całego obrazu.
+
+To interesujący materiał do eksperymentów z edytowalnymi ilustracjami, ale demonstracja ma granice: autorzy wskazują ograniczenia SVG w odwzorowaniu złożonych scen, a repozytorium zawiera raport i przykłady, nie gotowe wagi modelu ani interfejs do generowania. Samo odtworzenie dźwięku wymaga uruchomienia skryptu; plik z JavaScriptem należy traktować jak wykonywalny kod, a nie zwykły obrazek.
