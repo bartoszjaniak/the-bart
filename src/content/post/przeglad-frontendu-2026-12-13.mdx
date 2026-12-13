@@ -1,0 +1,28 @@
+---
+title: "Przegląd frontendu #5: Firefox upraszcza nagłówki i przejścia między stronami"
+description: "Firefox 162 dodaje atrybuty sterujące poziomem nagłówków oraz animowane przejścia między dokumentami tej samej witryny."
+image: /assets/images/posts/przeglad-frontendu-2026-12-13/hero.jpg
+imageAlt: "Programista układa moduły strony, a lis pokazuje przejście między dwoma oknami przeglądarki"
+createdAt: 2026-12-13
+category: TECH
+tags: ['Frontend', 'Przeglądarki', 'Programowanie']
+stickyNote: "Komponent zna kontekst"
+---
+
+<Callout title="TL;DR" variant="blue">
+Firefox 162 obsługuje atrybuty, które pozwalają dostosować poziom nagłówków do miejsca użycia komponentu. Dodaje także animowane przejścia między dokumentami tej samej witryny. Obie możliwości warto sprawdzić w projektach, pamiętając o zgodności z pozostałymi przeglądarkami i o działaniu strony bez animacji.
+</Callout>
+
+Przegląd obejmuje **7–13 grudnia 2026**. W tym tygodniu przyglądam się zmianom w Firefoksie, które dotyczą składania stron z komponentów i przechodzenia między dokumentami.
+
+## Nagłówek dopasowany do miejsca
+
+Komponent karty może trafić zarówno na stronę główną, jak i do sekcji artykułu. [Firefox 162, wydany 8 grudnia](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162), obsługuje `headingoffset`: atrybut zwiększa obliczony poziom nagłówków wewnątrz elementu. Przykładowo `<section headingoffset="1">` sprawia, że wewnętrzny `<h1>` jest traktowany jako nagłówek drugiego poziomu, bez zmiany kodu karty. `headingreset` zatrzymuje dziedziczenie przesunięć z elementów nadrzędnych.
+
+To przydatne przy budowie składanych interfejsów, ale przed użyciem sprawdź obsługę w przeglądarkach wymaganych przez projekt i drzewo dostępności. W starszych wersjach nadal potrzebna jest poprawna hierarchia nagłówków.
+
+## Płynne przejście bez aplikacji jednostronicowej
+
+Firefox 162 wspiera też przejścia widoku między dokumentami z tego samego źródła, czyli stronami o tym samym protokole, domenie i porcie. Reguła CSS `@view-transition` pozwala animować zmianę widoku przy nawigacji między stronami, a zdarzenia `pageswap` i `pagereveal` umożliwiają dodatkowe dostosowanie w JavaScripcie. Szczegóły opisują [notatki Mozilli dla programistów](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162).
+
+Dla klasycznej witryny renderowanej po stronie serwera oznacza to możliwość dodania przejścia bez przebudowy jej na aplikację jednostronicową. Nawigacja powinna jednak działać także bez efektu; sprawdź wsparcie przeglądarek i preferencję ograniczenia ruchu przed wdrożeniem animacji.
