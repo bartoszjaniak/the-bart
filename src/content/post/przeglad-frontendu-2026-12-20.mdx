@@ -1,0 +1,46 @@
+---
+title: "Przegląd frontendu #6: Safari 27.3 domyka Temporal, TypeScript 7.1 przyspiesza buildy"
+description: "Safari 27.3 wprowadza Temporal do ostatniego z trzech głównych silników i dokłada funkcje CSS oraz HTML. TypeScript 7.1 daje nowe API, content mappery i szybsze sprawdzanie typów."
+image: /assets/images/posts/przeglad-frontendu-2026-12-20/hero.jpg
+imageAlt: "Komiksowa ilustracja: programista składa kolorowe bloki przy biurku, obok kalendarz z zakreślonym dniem, stoper i kompas"
+createdAt: 2026-12-20
+category: TECH
+tags: ['Frontend', 'Przeglądarki', 'TypeScript']
+stickyNote: "Temporal poza poligonem"
+---
+
+<Callout title="TL;DR" variant="blue">
+Safari 27.3, wydane 14 grudnia, obsługuje Temporal, czyli nowe API JavaScriptu do dat i czasu; mają je już wszystkie trzy główne przeglądarki. Ta wersja wnosi też do Safari CSS `@function`, `if()`, pełne `attr()` i `corner-shape`. TypeScript 7.1 z 17 grudnia przyspiesza sprawdzanie typów i daje content mappery dla Vue, Svelte, Astro i MDX, ale zaostrza reguły dla zaawansowanych typów warunkowych.
+</Callout>
+
+Przegląd obejmuje **14–20 grudnia 2026**. W tym tygodniu Safari 27.3 domknęło wsparcie Temporal, a TypeScript 7.1 dostał pierwszą aktualizację funkcji po TypeScript 7.0, w którym kompilator trafił do Go.
+
+## Temporal dotarło do Safari
+
+14 grudnia WebKit [wydał Safari 27.3](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/). Przeglądarka obsługuje `Temporal`, wbudowane API JavaScriptu do dat i czasu. To domyka obsługę w trzech głównych silnikach: Chrome ma je od wersji 144 (13 stycznia 2026), Firefox od 139 (27 maja 2025), a [Baseline](https://web-platform-dx.github.io/web-features-explorer/features/temporal/) oznacza Temporal jako nowo dostępne właśnie od 14 grudnia 2026.
+
+`Date` traktuje każdą datę jak pojedynczy moment w UTC, co myli dzień w kalendarzu z godziną i strefą. Temporal rozdziela te pojęcia: `PlainDate` to dzień w kalendarzu, `Instant` to dokładny moment, a `ZonedDateTime` to czas w konkretnym miejscu, który poprawnie przechodzi przez zmianę czasu. Do tego dochodzi `Duration`. Wartości są niezmienne, miesiące liczy się od 1 do 12, a formatowanie można oprzeć na `Intl`, także w kalendarzach innych niż gregoriański.
+
+Różnicę widać przy przesuwaniu spotkania. `meeting.add({ days: 1 })` przenosi spotkanie o 9:00 czasu nowojorskiego na 9:00 następnego dnia, mimo że tej nocy zegary przeskakują. `meeting.add({ hours: 24 })` daje 10:00, bo dodaje dokładnie 24 godziny.
+
+Co to znaczy w praktyce? Jeśli projekt obsługuje wyłącznie aktualne przeglądarki, można rozważyć rezygnację z biblioteki do dat, której głównym zadaniem było poprawne dodawanie dni czy stref czasu. Zanim usunie się polyfill, trzeba jednak sprawdzić grupę odbiorców: Temporal jest nowo dostępne od 14 grudnia 2026, a szeroko dostępne według definicji Baseline będzie od czerwca 2029. Użytkownicy starszego Safari niż 27.3 nadal potrzebują polyfilla albo wykrywania funkcji.
+
+## CSS i HTML: mniej obejść w Safari
+
+Razem z Temporal Safari 27.3 dostało funkcje CSS, które wcześniej miały Chrome, a częściowo także Firefox. `@function` pozwala zdefiniować własną funkcję z argumentami i wynikiem (`result`), a `if()` wstawia warunek wprost w deklaracji, np. `padding: if(media(width < 600px): 1rem; else: 2rem);`. Pełne `attr()` działa teraz w dowolnej właściwości, nie tylko w `content`, więc kolor czy rozmiar mogą przyjść z atrybutu `data-*` bez JavaScriptu. Safari jest też pierwszym silnikiem z `random-item()`, a `corner-shape` daje narożniki inne niż okrągłe (`squircle`, `bevel`, `scoop`, `notch`).
+
+W HTML doszły `popover="hint"` na dymki, które nie zamykają otwartego menu, atrybut `closedby` na `<dialog>` (np. `closedby="any"` zamyka okno kliknięciem obok) oraz `headingoffset` i `headingreset`, które przesuwają poziom nagłówków wewnątrz komponentu. Te ostatnie ma też Firefox od wersji 162 z 8 grudnia. Ograniczenie: Firefox nadal nie obsługuje `@function`, `if()` ani `corner-shape`, a Chrome nie ma jeszcze `headingoffset`. Przy wdrażaniu nadal potrzebne są więc `@supports` i sprawdzone zachowanie strony bez nowinek.
+
+## TypeScript 7.1: szybszy checker i content mappery
+
+17 grudnia Microsoft [wypuścił TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/), pierwszą aktualizację funkcji po TypeScript 7.0, w którym kompilator przeniesiono do Go. W npm `latest` wskazuje już na 7.1.
+
+Najbardziej odczuwalna zmiana to czas sprawdzania typów. Według [pomiarów Microsoftu](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/) z wersji RC (4 wątki, `--noEmit`) na repozytorium `mui-docs` czas spadł z 19,1 s do 8,77 s, czyli 2,2 razy, a pamięć z 7043 MiB do 3580 MiB, czyli o 49,2%. W pozostałych czterech repozytoriach z pomiaru zysk wyniósł 1,2–1,4 raza, a pamięć spadła o 27–29%. To liczby dostawcy; warto zmierzyć własny projekt przed i po aktualizacji.
+
+Nowością jest mechanizm content mapperów: punkt rozszerzeń w `tsconfig.json`, dzięki któremu TypeScript rozumie pliki z zagnieżdżonym kodem JavaScriptu i TypeScriptu, takie jak `.vue`, `.svelte` czy `.astro`, a także `.mdx`. To model, który wcześniej rozwinął projekt Volar; teraz jest częścią TypeScriptu. W CLI content mappery wymagają flagi `--runExternalCode`, bo kompilator uruchamia wtedy zewnętrzne programy.
+
+TypeScript 7.1 ma też nowe API podzielone na moduły (`typescript/sync`, `typescript/async`, `typescript/fs`, `typescript/ast`) z obiektami, które trzeba zwalniać przez `using` lub jawne wywołanie, inaczej pamięć po stronie Go nie zostanie zwolniona. Doszło `--target es2026` z metodami takimi jak `Math.sumPrecise()`, `JSON.rawJSON()` czy `Uint8Array.prototype.toBase64()`, a eksperymentalny pakiet `@typescript/typescript-wasip1-wasm` pozwala uruchomić `tsc` w WebAssembly, także w przeglądarce.
+
+Przy aktualizacji najważniejsze jest jednak zaostrzenie reguł dla dystrybuowanych typów warunkowych: w gałęzi typu warunkowego parametr typu nie jest już utożsamiany z pierwotnym ograniczeniem. Zaawansowane typy generyczne, które wcześniej się kompilowały, mogą zgłosić błąd i wymagać poprawki. Przed podniesieniem wersji w CI sprawdź komunikaty `tsc` w projekcie i [zmiany w `lib.d.ts`](https://github.com/microsoft/TypeScript/issues/63702).
+
+Dla zespołów z rozbudowaną typizacją to dobry tydzień na próbę na osobnej gałęzi: szybkość widać w pomiarach, a ryzyko ogranicza się do rzadkich konstrukcji typów.
