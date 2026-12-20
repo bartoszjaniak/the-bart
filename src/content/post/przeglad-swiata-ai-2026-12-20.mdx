@@ -1,0 +1,28 @@
+---
+title: "Przegląd świata AI #7: Mistral 5 Nano i Flash, od API do własnego serwera"
+description: "Mistral udostępnia dwa modele z pobieralnymi wagami. Porównuję ceny API i wyjaśniam, co sprawdzić przed uruchomieniem modelu u siebie."
+image: /assets/images/posts/przeglad-swiata-ai-2026-12-20/hero.jpg
+imageAlt: "Programista wysuwa podświetlony moduł z szafy serwerowej"
+createdAt: 2026-12-20
+category: AI
+tags: ['AI', 'Agenci AI', 'Programowanie']
+stickyNote: "Policz koszt zadania"
+---
+
+<Callout title="TL;DR" variant="blue">
+Mistral 5 Nano i Flash są dostępne w publicznej wersji testowej przez API oraz jako wagi do pobrania. Nano kosztuje w API połowę tego, co Flash, za tę samą liczbę tokenów. Dla zespołu wybierającego model do agenta lepszą miarą będzie koszt poprawnie wykonanego zadania. Przy uruchomieniu u siebie trzeba osobno sprawdzić sprzęt i licencję.
+</Callout>
+
+Agent potrafi zużyć kilka wywołań modelu na zadanie, które w zgłoszeniu mieści się w jednym zdaniu. Z cennika odczytasz stawkę za tokeny, czyli jednostki przetwarzanego tekstu, ale nie koszt poprawki, która przejdzie testy. W tygodniu **14–20 grudnia 2026** Mistral dołożył do tego porównania dwie opcje.
+
+## Ile kosztuje poprawka, nie token?
+
+17 grudnia Mistral [udostępnił Nano i Flash w publicznej wersji testowej](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview). Za milion tokenów Mistral API liczy w Nano **0,105 USD za wejście bez cache i 0,30 USD za wyjście**. Dla Flash stawki wynoszą odpowiednio **0,21 i 0,60 USD**. Oszczędność na stawce może zniknąć, jeśli agent potrzebuje kolejnych prób.
+
+Zacząłbym od kilku zamkniętych zgłoszeń, dając obu modelom te same narzędzia i testy. Uruchom agenta na stanie repozytorium sprzed poprawki i zsumuj koszty wszystkich wywołań, także tych z nieudanych prób. Jeśli model nie dostarczył żadnej poprawki, która przechodzi testy i przegląd kodu, odpada dla tego zestawu zadań. W pozostałych przypadkach podziel łączny koszt przez liczbę zaakceptowanych poprawek.
+
+## Wagi do pobrania to osobna decyzja
+
+Nano ma około **95 mld parametrów**, z czego **6,7 mld jest aktywnych**. Model korzysta z części swoich parametrów przy przetwarzaniu danego tokenu, ale to nie znaczy, że wystarczy pamięć na samą aktywną część. W [karcie Nano](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) Mistral podaje jako wymagany sprzęt jedną kartę NVIDIA H100 lub H200. Pobranie wag daje opcję uruchomienia modelu na własnej infrastrukturze; „Nano” w nazwie nie jest obietnicą pracy na laptopie.
+
+Jest też [licencja wag](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md). Przewiduje odrębną umowę m.in. dla firm świadczących usługę dostępu do modelu w rozumieniu licencji, z wyjątkiem tymczasowych, wewnętrznych testów bez udostępniania go osobom trzecim. Jeśli chcesz wystawić klientom własny punkt dostępu do modelu, sprawdź warunki licencji, zanim policzysz koszt serwera.
