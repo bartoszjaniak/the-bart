@@ -1,0 +1,21 @@
+---
+title: "Przegląd świata AI #8: Kiedy agent ma odrzucić odpowiedź Claude 5.6"
+description: "Claude Opus 5.6 i Sonnet 5.6 mogą zwrócić odpowiedź niezgodną ze schematem. Co przetestować przed podmianą modelu w agencie?"
+image: /assets/images/posts/przeglad-swiata-ai-2026-12-27/hero.jpg
+imageAlt: "Robot wsuwa płytę do metalowej ramy, a pracownik przy stole trzyma czerwoną dźwignię"
+createdAt: 2026-12-27
+category: AI
+tags: ['AI', 'Agenci AI', 'Programowanie']
+---
+
+<Callout title="TL;DR" variant="blue">
+Claude Opus 5.6 i Sonnet 5.6 mogą zwrócić JSON lub argumenty narzędzia niezgodne z wymaganym schematem. Claude API sygnalizuje taki przypadek przez `schema_enforcement_failed`, a Amazon Bedrock przez błąd HTTP 400. Przed zmianą modelu sprawdź, czy w Twojej integracji taka odpowiedź zatrzymuje agenta, zanim ten wykona narzędzie lub cokolwiek zapisze.
+</Callout>
+
+Agent czyta zgłoszenie błędu i zakłada zadanie z odpowiednim priorytetem. Wszystko działa, dopóki do następnego kroku trafia JSON z wymaganymi polami. Po zmianie modelu możesz dostać odpowiedź z API, której wcale nie wolno przekazać dalej.
+
+## Sprawdź powód zakończenia, zanim wykonasz narzędzie
+
+21 grudnia Anthropic [udostępnił Claude Opus 5.6 i Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6). W obu modelach [Structured Outputs v2](https://claude.com/changelog/structured-outputs-v2) zmienia gwarancję zgodności ze schematem, czyli regułami określającymi choćby wymagane pola i ich typy. Dotyczy to odpowiedzi w JSON-ie i wywołań narzędzi ze ścisłym schematem argumentów. Według [dokumentacji Anthropic](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) niedopasowanie zdarza się rzadko. Gdy Claude API zwróci `stop_reason: schema_enforcement_failed`, odrzuć całą odpowiedź, w tym zawarte w niej wywołania narzędzi. W Bedrock obsłuż ten przypadek jako błąd żądania; sam kod 400 nie mówi, czy zawinił schemat.
+
+Przed migracją dopisałbym test z atrapą odpowiedzi API: zwróć propozycję utworzenia zadania bez priorytetu i nowy powód zakończenia. Test ma pokazać, że **zadanie nie powstało**, nie tylko że w logu widać błąd. W drugim teście podaj odpowiedź z poprawnym zakończeniem, ale bez wymaganego pola. Wtedy zapis ma zatrzymać walidacja po stronie aplikacji. Jeśli integrujesz się przez Bedrock, przetestuj także ścieżkę HTTP 400.
