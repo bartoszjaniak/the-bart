@@ -1,0 +1,27 @@
+---
+title: "Przegląd frontendu #7: Svelte 5.63 pozwala jawnie śledzić zmiany w obiektach"
+description: "Svelte 5.63 dodaje $state.deep i $derived.deep. Z kolei svelte-package 4 zmienia ścieżki eksportów bibliotek komponentów."
+image: /assets/images/posts/przeglad-frontendu-2026-12-27/hero.jpg
+imageAlt: "Programista przy stole przestawia przełącznik na przezroczystym panelu. Obok świecą żarówki i stoi otwarte pudełko z częściami oraz schematem."
+createdAt: 2026-12-27
+category: TECH
+tags: ['Frontend', 'Svelte', 'TypeScript']
+---
+
+<Callout title="TL;DR" variant="blue">
+Svelte 5.63 dodaje `$state.deep` i `$derived.deep`, żeby wprost zaznaczyć, kiedy zmiana wewnątrz obiektu ma odświeżyć widok. Dotychczasowe `$state` działa w tej wersji jak wcześniej; zmiana domyślnego zachowania jest dopiero w planie Svelte 6. Jeśli wydajesz bibliotekę komponentów, osobno sprawdź migrację do `svelte-package` 4: zmienia się układ paczki i trzeba dostosować `exports`.
+</Callout>
+
+Klikasz checkbox w edytorze ustawień i zmieniasz `draft.notifications.email` bez podmieniania całego obiektu. W Svelte możesz teraz zapisać wprost, że taka zmiana ma odświeżyć widok. A jeśli wysyłasz ten edytor jako część biblioteki, w tym tygodniu zmienił się też sposób pakowania komponentów.
+
+## Svelte 5.63: zaznacz, gdzie widok śledzi zmiany w środku obiektu
+
+[Svelte 5.63, wydany 20 grudnia](https://github.com/sveltejs/svelte/releases/tag/svelte%405.63.0), pozwala zwrócić stan bezpośrednio z funkcji przez `return $state.deep(...)`. W deklaracji zmiennej [`$state.deep`](https://svelte.dev/docs/svelte/$state#$state.deep) działa jak dotychczasowe `$state`: widok może reagować również na zmiany pól zwykłych obiektów i elementów tablic. [`$derived.deep`](https://svelte.dev/docs/svelte/$derived#$derived.deep) daje tę samą możliwość obiektowi obliczonemu na podstawie innego stanu, także gdy ręcznie przypiszesz mu nową wartość. Przydaje się choćby w formularzu, w którym podmieniasz szkic ustawień, a potem edytujesz jego pojedyncze pola.
+
+Twórcy [planują płytkie `$state` w Svelte 6](https://github.com/sveltejs/svelte/pull/19750): wtedy widok zareaguje na przypisanie nowego obiektu, ale nie na samą zmianę jego pola. W wersji 5.63 nie trzeba nic przepisywać na zapas. Zacząłbym od testu: przełącz powiadomienia i sprawdź, czy podgląd zmienia się jeszcze przed zapisaniem formularza.
+
+## `svelte-package` 4: sprawdź paczkę z perspektywy odbiorcy
+
+[Wydanie 4.0.0 z 22 grudnia](https://github.com/sveltejs/kit/releases/tag/%40sveltejs/package%404.0.0) rozdziela wynik pakowania na `dist/src` dla kodu i `dist/types` dla deklaracji TypeScript. Jeśli biblioteka eksportuje `Foo.svelte` bezpośrednio, [w jej `exports`](https://svelte.dev/docs/kit/packaging) wpis `svelte` powinien wskazywać `./dist/src/Foo.svelte`, a `types` na `./dist/types/Foo.d.svelte.ts`. Nowe minimum Node.js (`^24.22.0 || >=26.9.0`) dotyczy uruchamiania narzędzia pakującego, nie instalowania gotowej biblioteki.
+
+Przed publikacją zainstaluj wynik `npm pack` w małej aplikacji Svelte. Zaimportuj główne wejście i jeden komponent eksportowany bezpośrednio, a potem uruchom sprawdzanie typów i build. Sama kompilacja biblioteki nie wystarczy, by dowiedzieć się, czy odbiorca znajdzie komponent i jego typy pod publiczną ścieżką.
